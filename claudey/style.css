@@ -1,0 +1,288 @@
+:root {
+    --bg-color: #f0f2f5;
+    --text-color: #333;
+    --board-bg: #EAC98E; /* Rich wood color */
+    --board-line: #5c3a21; /* Dark brown for lines */
+    --black-piece: #1a1a1a;
+    --white-piece: #fdfdfd;
+    --shadow-color: rgba(0, 0, 0, 0.35);
+    --primary-color: #2b6cb0;
+    --btn-hover: #1e4e8c;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+h1 {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+    color: #2d3748;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #718096;
+    font-size: 1rem;
+}
+
+.status-panel {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.turn-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.piece-preview {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    box-shadow: 2px 2px 5px var(--shadow-color);
+    transition: background-color 0.3s;
+}
+
+.black-turn .piece-preview { background-color: var(--black-piece); }
+.white-turn .piece-preview { background-color: var(--white-piece); }
+.win-turn .piece-preview { display: none; }
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #e2e8f0;
+    color: #4a5568;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.btn:hover {
+    background-color: #cbd5e0;
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.primary-btn {
+    background-color: var(--primary-color);
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 12px 24px;
+    box-shadow: 0 4px 10px rgba(43, 108, 176, 0.3);
+}
+
+.primary-btn:hover {
+    background-color: var(--btn-hover);
+    box-shadow: 0 6px 14px rgba(43, 108, 176, 0.4);
+}
+
+/* Board styling */
+.board-wrapper {
+    padding: 16px;
+    background-color: #c4995a; /* Outer border of the board */
+    border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15), inset 0 0 10px rgba(0,0,0,0.2);
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    background-color: var(--board-bg);
+    width: min(90vw, 500px);
+    height: min(90vw, 500px);
+    position: relative;
+    border: 1px solid #c4995a;
+}
+
+/* Grid cells represent intersections */
+.cell {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Board lines using pseudo elements */
+.cell::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background-color: var(--board-line);
+    transform: translateY(-50%);
+    z-index: 1;
+}
+
+.cell::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background-color: var(--board-line);
+    transform: translateX(-50%);
+    z-index: 1;
+}
+
+/* Star points (Tengen, Hoshi) on back of board 
+   Standard 15x15 board has points at 3,3; 3,11; 7,7; 11,3; 11,11
+   0-indexed: 3, 11, 7 */
+.cell[data-row="3"][data-col="3"]::after,
+.cell[data-row="3"][data-col="11"]::after,
+.cell[data-row="7"][data-col="7"]::after,
+.cell[data-row="11"][data-col="3"]::after,
+.cell[data-row="11"][data-col="11"]::after {
+    /* Optional: We can add a dot via JS or a very specific css trick, 
+       but for purity we skip the dots or use a radial gradient */
+}
+
+/* A clever way to add star points via background */
+.cell.star-point {
+    background: radial-gradient(circle at 50% 50%, var(--board-line) 15%, transparent 16%);
+    z-index: 1;
+}
+
+/* Edge corrections */
+.cell[data-row="0"]::after { top: 50%; }
+.cell[data-row="14"]::after { bottom: 50%; }
+.cell[data-col="0"]::before { left: 50%; }
+.cell[data-col="14"]::before { right: 50%; }
+
+/* The Pieces */
+.piece {
+    width: 86%;
+    height: 86%;
+    border-radius: 50%;
+    z-index: 2;
+    box-shadow: 2px 2px 4px var(--shadow-color);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: dropIn 0.25s ease-out forwards;
+}
+
+@keyframes dropIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.piece.black {
+    background: radial-gradient(circle at 30% 30%, #555, #111 60%);
+}
+
+.piece.white {
+    background: radial-gradient(circle at 30% 30%, #fff, #ddd 60%);
+    box-shadow: 2px 2px 4px var(--shadow-color), inset -2px -2px 6px rgba(0,0,0,0.1);
+}
+
+/* Hover hint for empty cells */
+.board[data-turn="1"] .cell:not(:has(.piece)):hover {
+    background-image: radial-gradient(circle, rgba(0,0,0,0.25) 35%, transparent 37%);
+}
+
+.board[data-turn="2"] .cell:not(:has(.piece)):hover {
+    background-image: radial-gradient(circle, rgba(255,255,255,0.4) 35%, transparent 37%);
+}
+
+/* Winning pieces highlight */
+.piece.win-highlight {
+    animation: pulse 1s infinite alternate;
+    box-shadow: 0 0 12px #ff4757, 2px 2px 6px var(--shadow-color);
+    border: 2px solid #ff4757;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.15); }
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(3px);
+}
+
+.modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-content {
+    background: white;
+    padding: 40px 60px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    transform: scale(1) translateY(0);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal.hidden .modal-content {
+    transform: scale(0.9) translateY(20px);
+}
+
+.modal h2 {
+    margin-bottom: 30px;
+    color: #2d3748;
+    font-size: 2.2rem;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+}
